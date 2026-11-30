@@ -26,8 +26,13 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        // random users
-        User::factory(4)->create();
+        // more users
+        foreach (['sarah', 'james', 'mia', 'liam'] as $name) {
+            User::factory()->create([
+                'username' => $name,
+                'email' => $name . '@example.com',
+            ]);
+        }
 
         // dummy posts
         $this->call(PostSeeder::class);
