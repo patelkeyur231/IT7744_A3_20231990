@@ -11,6 +11,7 @@ export function createCard(post, { onEdit, onDelete } = {}) {
     const imageWrap = document.createElement('div');
     imageWrap.className = 'h-52 rounded-md my-3 w-full overflow-hidden';
 
+    // featured image with the chosen filter class
     const image = document.createElement('img');
     image.src = post.image_url;
     image.alt = post.title;
@@ -28,6 +29,7 @@ export function createCard(post, { onEdit, onDelete } = {}) {
 
     card.append(title, imageWrap, meta, body);
 
+    // only the owner or an admin gets edit and delete buttons
     if (post.can_edit && (onEdit || onDelete)) {
         const actions = document.createElement('div');
         actions.className = 'flex items-center justify-end gap-4 mt-6';
@@ -56,6 +58,7 @@ export function createCard(post, { onEdit, onDelete } = {}) {
     return card;
 }
 
+// green or red message above the form
 export function showMessage(element, text, type = 'success') {
     element.textContent = '';
 
@@ -69,6 +72,7 @@ export function showMessage(element, text, type = 'success') {
     element.append(message);
 }
 
+// show an error under each field and mark the input as invalid
 export function showFieldErrors(form, errors) {
     form.querySelectorAll('[data-error-for]').forEach((element) => {
         const field = element.dataset.errorFor;

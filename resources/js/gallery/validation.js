@@ -1,3 +1,4 @@
+// same rules as the server so errors show before sending
 export const FILTERS = ['none', 'grayscale', 'sepia', 'warm', 'cool', 'vivid'];
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 export const MAX_IMAGE_SIZE = 3000 * 1024;
@@ -8,12 +9,14 @@ export function sanitizeText(value) {
         return '';
     }
 
+    // remove script and style blocks first, then any other tags
     const withoutScripts = value.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '');
     const withoutTags = withoutScripts.replace(/<[^>]*>/g, '');
 
     return withoutTags.replace(/\s+/g, ' ').trim();
 }
 
+// check the file type and size of the chosen image
 export function validateImage(file, required = true) {
     if (!file) {
         return required ? 'Please choose an image.' : null;
@@ -52,6 +55,7 @@ export function validatePost({ title, body, filter, image }, imageRequired = tru
         errors.body = 'The description must be 5000 characters or less.';
     }
 
+    // only filters from the list are allowed
     if (!FILTERS.includes(clean.filter)) {
         errors.filter = 'Please choose a filter from the list.';
     }

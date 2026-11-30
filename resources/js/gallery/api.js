@@ -6,10 +6,12 @@ export function request(method, url, { token = null, body = null, onProgress = n
         xhr.open(method, url);
         xhr.setRequestHeader('Accept', 'application/json');
 
+        // send the user's token so the API knows who is logged in
         if (token) {
             xhr.setRequestHeader('Authorization', `Bearer ${token}`);
         }
 
+        // report how much of the upload has been sent
         if (onProgress && xhr.upload) {
             xhr.upload.addEventListener('progress', (event) => {
                 if (event.lengthComputable) {
@@ -27,6 +29,7 @@ export function request(method, url, { token = null, body = null, onProgress = n
                 data = null;
             }
 
+            // 2xx means success, anything else is an error
             if (xhr.status >= 200 && xhr.status < 300) {
                 resolve(data);
             } else {
@@ -40,32 +43,39 @@ export function request(method, url, { token = null, body = null, onProgress = n
     });
 }
 
+// latest posts from everyone, with an optional filter
 export function getLatestPosts(url = '/api/posts', filter = '') {
     const fullUrl = filter ? `${url}${url.includes('?') ? '&' : '?'}filter=${encodeURIComponent(filter)}` : url;
 
     return request('GET', fullUrl);
 }
 
+// posts of the logged in user
 export function getMyPosts(token, url = '/api/my/posts') {
     return request('GET', url, { token });
 }
 
+// posts of another user
 export function getUserPosts(userId, url = null) {
     return request('GET', url || `/api/users/${encodeURIComponent(userId)}/posts`);
 }
 
+// list of users for the "other users" dropdown
 export function getUsers() {
     return request('GET', '/api/users');
 }
 
+// checks the token and returns the logged in user
 export function getCurrentUser(token) {
     return request('GET', '/api/user', { token });
 }
 
+// upload a new image post
 export function createPost(token, formData, onProgress) {
     return request('POST', '/api/posts', { token, body: formData, onProgress });
 }
 
+// update an existing post
 export function updatePost(token, id, formData, onProgress) {
     // multipart data can't be sent with PUT, so Laravel reads _method instead
     formData.append('_method', 'PUT');
@@ -73,6 +83,7 @@ export function updatePost(token, id, formData, onProgress) {
     return request('POST', `/api/posts/${encodeURIComponent(id)}`, { token, body: formData, onProgress });
 }
 
+// delete a post
 export function deletePost(token, id) {
     return request('DELETE', `/api/posts/${encodeURIComponent(id)}`, { token });
 }

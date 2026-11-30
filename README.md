@@ -125,7 +125,7 @@ npx playwright install # first time only, downloads the test browsers
 npx playwright test    # 37 Playwright acceptance tests (the app must be running)
 ```
 
-- `tests/unit/` – validation and sanitising, the XHR wrapper, login state, card rendering
+- `tests/Unit/` – validation and sanitising, the XHR wrapper, login state, card rendering
 - `tests/e2e/` – home, single post, user posts, register, login, logout, dashboard, profile, admin, gallery and API
 
 ---
@@ -142,7 +142,7 @@ resources/views/             Blade views (layout, auth, posts, users, admin, gal
 resources/js/gallery/        api.js, validation.js, state.js, render.js, main.js
 resources/sass/              abstracts (variables, mixins) and components (forms, tabs, filters, gallery)
 routes/web.php, routes/api.php
-tests/unit, tests/e2e
+tests/Unit, tests/e2e
 database.sql
 ```
 

@@ -3,6 +3,7 @@ import { state, setLoggedIn, setLoggedOut } from './state.js';
 import { createCard, showMessage, showFieldErrors } from './render.js';
 import { validatePost, validateImage } from './validation.js';
 
+// only run on the gallery page
 const app = document.getElementById('gallery-app');
 
 if (app) {
@@ -26,6 +27,7 @@ if (app) {
 
     // ---------- login state ----------
 
+    // check the token from the page and save the login state
     async function checkLogin() {
         const token = app.dataset.token;
 
@@ -42,6 +44,7 @@ if (app) {
         }
     }
 
+    // show the upload form only to logged in users
     function updateLoginUi() {
         uploadSection.hidden = !state.loggedIn;
         loginStatus.textContent = state.loggedIn
@@ -51,10 +54,12 @@ if (app) {
 
     // ---------- loading posts ----------
 
+    // edit and delete buttons are only added when logged in
     function cardHandlers() {
         return state.loggedIn ? { onEdit: startEdit, onDelete: removePost } : {};
     }
 
+    // load latest, my or another user's images depending on the tab
     async function loadPosts(append = false) {
         if (!append) {
             gallery.textContent = '';
@@ -85,6 +90,7 @@ if (app) {
 
             response.data.forEach((post) => gallery.append(createCard(post, cardHandlers())));
 
+            // remember the next page for the Load more button
             state.nextPage = response.links && response.links.next ? response.links.next : null;
             loadMoreButton.hidden = !state.nextPage;
             galleryMessage.textContent = gallery.children.length ? '' : 'No images to show yet.';
@@ -95,6 +101,7 @@ if (app) {
         }
     }
 
+    // fill the dropdown with other users
     async function loadUsers() {
         try {
             const response = await api.getUsers();
@@ -111,6 +118,7 @@ if (app) {
         }
     }
 
+    // change tab and reload the images
     function switchView(view) {
         state.view = view;
 
@@ -132,6 +140,7 @@ if (app) {
 
     // ---------- upload form ----------
 
+    // put the form back to "publish" mode
     function resetForm() {
         form.reset();
         state.editingId = null;
@@ -143,6 +152,7 @@ if (app) {
         showFieldErrors(form, {});
     }
 
+    // preview the chosen image with the chosen filter
     function updatePreview() {
         const file = form.image.files[0];
         previewImage.className = `h-48 rounded-md object-cover filter-${form.filter.value}`;
@@ -161,6 +171,7 @@ if (app) {
         }
     }
 
+    // fill the form with the post so it can be edited
     function startEdit(post) {
         state.editingId = post.id;
         form.title.value = post.title;
@@ -178,6 +189,7 @@ if (app) {
         uploadSection.scrollIntoView({ behavior: 'smooth' });
     }
 
+    // ask first, then delete the post through the API
     async function removePost(post, button) {
         if (!window.confirm(`Delete "${post.title}"?`)) {
             return;
@@ -195,6 +207,7 @@ if (app) {
         }
     }
 
+    // validate, clean and send the form with XHR
     async function submitForm(event) {
         event.preventDefault();
 
@@ -203,6 +216,7 @@ if (app) {
             return;
         }
 
+        // client-side validation and sanitising before anything is sent
         const editing = Boolean(state.editingId);
         const { clean, errors, isValid } = validatePost({
             title: form.title.value,
@@ -243,6 +257,7 @@ if (app) {
             showMessage(formMessage, response.message);
             switchView('mine');
         } catch (error) {
+            // show server-side validation errors from Laravel
             const fieldErrors = api.errorMessages(error);
             showFieldErrors(form, fieldErrors);
 

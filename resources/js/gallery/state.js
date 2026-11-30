@@ -1,3 +1,4 @@
+// key used to remember the user in sessionStorage
 const STORAGE_KEY = 'gallery_user';
 
 // one place that knows if the user is logged in
@@ -12,6 +13,7 @@ export const state = {
     editingId: null,
 };
 
+// save the token and user after login
 export function setLoggedIn(token, user) {
     state.loggedIn = true;
     state.token = token;
@@ -24,6 +26,7 @@ export function setLoggedIn(token, user) {
     }
 }
 
+// clear everything when the user is not logged in
 export function setLoggedOut() {
     state.loggedIn = false;
     state.token = null;
@@ -36,6 +39,7 @@ export function setLoggedOut() {
     }
 }
 
+// read the user saved in this browser tab
 export function savedUser() {
     try {
         return JSON.parse(sessionStorage.getItem(STORAGE_KEY));
